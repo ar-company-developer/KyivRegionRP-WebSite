@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIYV REGION RP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #020c10;
+      color: #ffffff;
+      font-family: 'Roboto', sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Контейнер сторінки */
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      background-color: #030e13;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Верхній фон (Hero Section) */
+    .hero {
+      position: relative;
+      height: 360px;
+      width: 100%;
+      /* Заглушка фону — замініть на ваше зображення */
+      background:
+        linear-gradient(180deg, rgba(4, 18, 25, 0.35) 0%, rgba(4, 22, 30, 0.25) 60%, #030e13 100%),
+        radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.45), rgba(4, 19, 27, 0.95)),
+        url('bg.png') center/cover no-repeat;
+      padding: 16px 18px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Верхня навігаційна панель */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+
+    /* Фото-заглушка логотипу в лівому верхньому куті */
+    .logo-img {
+      width: 59px;
+      height: 59px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      user-select: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Кнопка "Копіювати код" */
+    .copy-code-btn {
+      background: none;
+      border: none;
+      border-bottom: 1.5px dashed rgba(255, 255, 255, 0.65);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13px;
+      font-weight: 500;
+      padding-bottom: 2px;
+      cursor: pointer;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    .copy-code-btn:active {
+      opacity: 0.6;
+    }
+
+    /* Кнопка "Грати" з фото-заглушкою */
+    .play-btn {
+      background-color: #84a9e6;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 15px 6px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, background-color 0.2s;
+      text-decoration: none;
+    }
+
+    .play-btn:active {
+      transform: scale(0.96);
+      background-color: #7299da;
+    }
+
+    /* Фото-заглушка в кнопці "Грати" */
+    .play-btn-img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Головний заголовок по центру */
+    .hero-title {
+      margin-top: 42px;
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 40px;
+      line-height: 1.08;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      z-index: 2;
+    }
+
+    /* Секція з картками правил */
+    .cards-section {
+      position: relative;
+      z-index: 3;
+      margin-top: -86px;
+      padding: 0 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rule-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 22px 24px;
+      min-height: 142px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .rule-card:active {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    /* Синя картка (SERVER RULES) */
+    .card-server {
+      background-color: #82a7e5;
+    }
+
+    /* Салатова картка (GROUP RULES) */
+    .card-group {
+      background-color: #c2e373;
+    }
+
+    .card-text {
+      z-index: 2;
+      max-width: 58%;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+    }
+
+    .card-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: 29px;
+      font-weight: 400;
+      line-height: 1.15;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Фото-заглушки на картках справа */
+    .card-thumb {
+      position: relative;
+      margin-left: 50px;
+      z-index: 2;
+      width: 150px;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Сповіщення про копіювання коду */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20, 35, 45, 0.95);
+      border: 1px solid rgba(130, 167, 229, 0.4);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Верхній блок з фоном -->
+    <header class="hero">
+      <nav class="navbar">
+        <!-- Заглушка логотипу (замініть src на ваше фото) -->
+        <img
+          src="logo.png"
+          alt="Логотип"
+          class="logo-img"
+        />
+
+        <!-- Праві кнопки -->
+        <div class="nav-actions">
+          <button class="copy-code-btn" id="copyBtn" type="button">Копіювати код</button>
+
+          <!-- Кнопка "Грати" з фото-заглушкою -->
+          <a href="#play" class="play-btn" id="playBtn">
+            <img
+              src="https://picsum.photos/seed/play-icon/100/100"
+              class="play-btn-img"
+            />
+            <span>Грати</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Заголовок -->
+      <h1 class="hero-title">KIYV REGION<br>RP</h1>
+    </header>
+
+    <!-- Картки правил -->
+    <main class="cards-section">
+
+      <!-- Картка 1: SERVER RULES з фото-заглушкою -->
+      <a href="#server-rules" class="rule-card card-server" onclick="openSection('Server Rules')">
+        <div class="card-text">
+          <div class="card-subtitle">Rules for server</div>
+          <div class="card-title">SERVER<br>RULES</div>
+        </div>
+        <img
+          src="ServerRules.png"
+          alt="Заглушка Server Rules"
+          class="card-thumb"
+        />
+      </a>
+
+      <!-- Картка 2: GROUP RULES з фото-заглушкою -->
+      <a href="#group-rules" class="rule-card card-group" onclick="openSection('Group Rules')">
+        <div class="card-text">
+          <div class="card-subtitle">Rules for group</div>
+          <div class="card-title">GROUP<br>RULES</div>
+        </div>
+        <img
+          src="GroupRules.png"
+          alt="Заглушка Group Rules"
+          class="card-thumb"
+        />
+      </a>
+
+    </main>
+  </div>
+
+  <!-- Спливаюче повідомлення -->
+  <div class="toast" id="toast">Код сервера скопійовано!</div>
+
+  <script>
+    const copyBtn = document.getElementById('copyBtn');
+    const toast = document.getElementById('toast');
+    const SERVER_CODE = 'KIYV-RP-2026';
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(SERVER_CODE).catch(() => {});
+      showToast(`Код "${SERVER_CODE}" скопійовано!`);
+    });
+
+    function openSection(name) {
+      showToast(`Відкрито розділ: ${name}`);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+  </script>
+</body>
+</html>
