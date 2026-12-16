@@ -1,0 +1,225 @@
+* {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #020c10;
+      color: #ffffff;
+      font-family: 'Roboto', sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      background: #030e13 url('bg.png') center top / cover no-repeat;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .hero {
+      position: relative;
+      height: 640px;
+      width: 100%;
+      background: transparent;
+      padding: 16px 18px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .logo-img {
+      width: 59px;
+      height: 59px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      user-select: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .copy-code-btn {
+      background: none;
+      border: none;
+      border-bottom: 1.5px dashed rgba(255, 255, 255, 0.65);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13px;
+      font-weight: 500;
+      padding-bottom: 2px;
+      cursor: pointer;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    .copy-code-btn:active {
+      opacity: 0.6;
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, #8db2f0 0%, #6c96df 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 8px 18px 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(108, 150, 223, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      text-decoration: none;
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 6px 20px rgba(108, 150, 223, 0.55);
+    }
+
+    .play-btn:active {
+      transform: scale(0.95);
+    }
+
+    .play-btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      margin-top: 42px;
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 40px;
+      line-height: 1.08;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      z-index: 2;
+    }
+
+    .cards-section {
+      position: relative;
+      z-index: 3;
+      margin-top: -120px;
+      padding: 0 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rule-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 22px 24px;
+      min-height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      cursor: pointer;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rule-card:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .rule-card:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
+    }
+
+    .card-server,
+    .card-group {
+      background: rgba(3, 14, 19, 0.82);
+    }
+
+    .card-text {
+      z-index: 2;
+      max-width: 58%;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+    }
+
+    .card-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: 29px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .card-thumb {
+      position: relative;
+      z-index: 2;
+      width: 138px;
+      height: 124px;
+      object-fit: contain;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .rule-card:hover .card-thumb {
+      transform: scale(1.04);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20, 35, 45, 0.95);
+      border: 1px solid rgba(130, 167, 229, 0.4);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+
+
+
