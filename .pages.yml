@@ -1,0 +1,38 @@
+content:
+  - name: server-rules
+    label: Server Rules (Правила сервера)
+    type: file
+    path: data/server-rules.json
+    format: json
+    fields:
+      - name: categories
+        label: Розділи правил
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{index}. {title}"
+        fields:
+          - name: title
+            label: Назва розділу
+            type: string
+            required: true
+          - name: rules
+            label: Правила (Статті)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{article}"
+            fields:
+              - name: article
+                label: Заголовок статті
+                type: string
+                required: true
+              - name: description
+                label: Опис правила
+                type: text
+                required: true
+              - name: punishment
+                label: Покарання
+                type: text

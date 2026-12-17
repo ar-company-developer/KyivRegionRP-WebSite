@@ -10,10 +10,12 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-container">
+  <div class="app-container" id="appContainer">
     <header class="hero">
       <nav class="navbar">
-        <img src="logo.png" alt="Логотип" class="logo-img" />
+        <a href="#home" class="logo-link" id="logoHomeLink" aria-label="На головну">
+          <img src="logo.png" alt="Логотип" class="logo-img" />
+        </a>
         <div class="nav-actions">
           <button class="copy-code-btn" id="copyBtn" type="button">Копіювати код</button>
           <a href="https://www.roblox.com/games/start?placeId=7711635737&launchData=joinCode%3D0tasunxw" class="play-btn" id="playBtn">
@@ -27,20 +29,52 @@
       <h1 class="hero-title">KIYV REGION<br />RP</h1>
     </header>
 
-    <main class="cards-section">
-      <a href="#server-rules" class="rule-card card-server" onclick="openSection('Server Rules')">
-        <div class="card-text">
-          <div class="card-subtitle">Rules for server</div>
-          <div class="card-title">SERVER<br />RULES</div>
+    <div class="views-stage" id="viewsStage">
+      <main class="cards-section view-panel" id="homeCards">
+        <a href="#server-rules" class="rule-card card-server" id="openServerRulesBtn">
+          <div class="card-text">
+            <div class="card-subtitle">Rules for server</div>
+            <div class="card-title">SERVER<br />RULES</div>
+          </div>
+        </a>
+        <a href="#group-rules" class="rule-card card-group" id="openGroupRulesBtn">
+          <div class="card-text">
+            <div class="card-subtitle">Rules for group</div>
+            <div class="card-title">GROUP<br />RULES</div>
+          </div>
+        </a>
+      </main>
+
+      <section class="server-rules-section view-panel" id="serverRulesSection" hidden>
+        <div class="server-rules-header">
+          <h2 class="server-rules-heading">SERVER RULES</h2>
+          <button type="button" class="back-btn" id="backToHomeBtn" aria-label="Назад на головну">
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Назад</span>
+          </button>
         </div>
-      </a>
-      <a href="#group-rules" class="rule-card card-group" onclick="openSection('Group Rules')">
-        <div class="card-text">
-          <div class="card-subtitle">Rules for group</div>
-          <div class="card-title">GROUP<br />RULES</div>
+        <div class="server-rules-list" id="serverRulesList"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="rules-modal-overlay" id="rulesModalOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="rules-modal">
+      <div class="rules-modal-header">
+        <div class="rules-modal-heading-group">
+          <span class="rules-modal-icon" id="rulesModalIcon" aria-hidden="true"></span>
+          <h3 class="rules-modal-title" id="rulesModalTitle"></h3>
         </div>
-      </a>
-    </main>
+        <button type="button" class="rules-modal-close" id="rulesModalClose" aria-label="Закрити">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="rules-modal-body" id="rulesModalBody"></div>
+    </div>
   </div>
 
   <div class="toast" id="toast">Код сервера скопійовано!</div>
