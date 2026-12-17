@@ -2,8 +2,9 @@ const copyBtn = document.getElementById('copyBtn');
 const toast = document.getElementById('toast');
 const appContainer = document.getElementById('appContainer');
 const homeCards = document.getElementById('homeCards');
-const serverRulesSection = document.getElementById('serverRulesSection');
-const serverRulesList = document.getElementById('serverRulesList');
+const rulesSection = document.getElementById('rulesSection');
+const rulesSectionHeading = document.getElementById('rulesSectionHeading');
+const rulesList = document.getElementById('rulesList');
 const openServerRulesBtn = document.getElementById('openServerRulesBtn');
 const openGroupRulesBtn = document.getElementById('openGroupRulesBtn');
 const backToHomeBtn = document.getElementById('backToHomeBtn');
@@ -15,7 +16,6 @@ const rulesModalBody = document.getElementById('rulesModalBody');
 const rulesModalClose = document.getElementById('rulesModalClose');
 
 const SERVER_CODE = '0tasunxw';
-const RULES_DATA_URL = 'data/server-rules.json';
 const VIEW_TRANSITION_MS = 260;
 const MODAL_TRANSITION_MS = 300;
 
@@ -37,15 +37,15 @@ const CATEGORY_ICONS = [
     svg: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 17h14M6 17l1.5-6.5A2 2 0 0 1 9.45 9h5.1a2 2 0 0 1 1.95 1.5L18 17M4 13l2 1m14-1-2 1M7.5 17v2m9-2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="14" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/></svg>',
   },
   {
-    match: /(кримінал|пограб|банд|збро)/i,
+    match: /(кримінал|пограб|банд|збро|скарг|адмін)/i,
     svg: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   },
   {
-    match: /(держ|нпу|сбу|мед|пож|фракц)/i,
+    match: /(держ|нпу|сбу|мед|пож|фракц|груп)/i,
     svg: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   },
   {
-    match: /(образ|insult|чат|нонрп|спілкув)/i,
+    match: /(образ|insult|чат|нонрп|спілкув|спам|реклам)/i,
     svg: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 10h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   },
   {
@@ -84,7 +84,46 @@ const DEFAULT_SERVER_RULES = {
   ],
 };
 
-let serverRulesData = null;
+const DEFAULT_GROUP_RULES = {
+  categories: [
+    {
+      title: 'ЗАГАЛЬНІ ПРАВИЛА ГРУПИ',
+      rules: [
+        {
+          article: 'Стаття 1.',
+          description:
+            'Повага до учасників: Заборонено образи, токсичну поведінку, приниження або провокації інших учасників групи.',
+          punishment: 'Попередження / Мут або бан у групі',
+        },
+      ],
+    },
+    { title: 'СПІЛКУВАННЯ, СПАМ ТА РЕКЛАМА', rules: [] },
+    { title: 'СКАРГИ ТА ВЗАЄМОДІЯ З АДМІНІСТРАЦІЄЮ', rules: [] },
+  ],
+};
+
+const RULE_SECTIONS = {
+  server: {
+    hash: '#server-rules',
+    heading: 'SERVER RULES',
+    url: 'data/server-rules.json',
+    fallback: DEFAULT_SERVER_RULES,
+  },
+  group: {
+    hash: '#group-rules',
+    heading: 'GROUP RULES',
+    url: 'data/group-rules.json',
+    fallback: DEFAULT_GROUP_RULES,
+  },
+};
+
+const rulesCache = {
+  server: null,
+  group: null,
+};
+
+let activeSectionKey = null;
+let renderedSectionKey = null;
 let viewTransitionTimer = null;
 let modalCloseTimer = null;
 
@@ -100,12 +139,12 @@ copyBtn.addEventListener('click', () => {
 
 openServerRulesBtn.addEventListener('click', (event) => {
   event.preventDefault();
-  showServerRulesView();
+  showRulesView('server');
 });
 
 openGroupRulesBtn.addEventListener('click', (event) => {
   event.preventDefault();
-  showToast('Розділ Group Rules у розробці');
+  showRulesView('group');
 });
 
 backToHomeBtn.addEventListener('click', () => {
@@ -117,7 +156,7 @@ logoHomeLink.addEventListener('click', (event) => {
   showHomeView();
 });
 
-rulesModalClose.addEventListener('click', closeRulesModal);
+rulesModalClose.addEventListener('click', () => closeRulesModal());
 
 rulesModalOverlay.addEventListener('click', (event) => {
   if (event.target === rulesModalOverlay) {
@@ -142,32 +181,38 @@ function showToast(message) {
   }, 2200);
 }
 
-async function loadServerRules() {
-  if (serverRulesData) {
-    return serverRulesData;
+async function loadRules(sectionKey) {
+  if (rulesCache[sectionKey]) {
+    return rulesCache[sectionKey];
   }
 
+  const config = RULE_SECTIONS[sectionKey];
   try {
-    const response = await fetch(RULES_DATA_URL, { cache: 'no-cache' });
+    const response = await fetch(config.url, { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
     const json = await response.json();
-    serverRulesData = Array.isArray(json?.categories)
+    rulesCache[sectionKey] = Array.isArray(json?.categories)
       ? json
       : { categories: [] };
   } catch {
     // Fallback for direct file:// preview where fetch is blocked by CORS.
-    serverRulesData = DEFAULT_SERVER_RULES;
+    rulesCache[sectionKey] = config.fallback;
   }
 
-  return serverRulesData;
+  return rulesCache[sectionKey];
 }
 
 function transitionPanels(fromEl, toEl, immediate = false) {
   clearTimeout(viewTransitionTimer);
   fromEl.classList.remove('is-entering', 'is-leaving');
   toEl.classList.remove('is-entering', 'is-leaving');
+
+  if (fromEl === toEl) {
+    toEl.hidden = false;
+    return;
+  }
 
   if (immediate || fromEl.hidden) {
     fromEl.hidden = true;
@@ -191,47 +236,61 @@ function transitionPanels(fromEl, toEl, immediate = false) {
   }, VIEW_TRANSITION_MS);
 }
 
-async function showServerRulesView(updateHash = true, immediate = false) {
-  closeRulesModal(true);
-  appContainer.classList.add('is-server-rules');
-  transitionPanels(homeCards, serverRulesSection, immediate);
+async function showRulesView(sectionKey, updateHash = true, immediate = false) {
+  const config = RULE_SECTIONS[sectionKey];
+  if (!config) return;
 
-  if (updateHash && window.location.hash !== '#server-rules') {
-    window.location.hash = 'server-rules';
+  activeSectionKey = sectionKey;
+  closeRulesModal(true);
+  rulesSectionHeading.textContent = config.heading;
+  appContainer.classList.add('is-server-rules');
+  transitionPanels(homeCards, rulesSection, immediate);
+
+  if (updateHash && window.location.hash !== config.hash) {
+    window.location.hash = config.hash.slice(1);
   }
 
-  if (serverRulesData) {
-    if (!serverRulesList.children.length) {
-      renderServerRulesCategories(serverRulesData.categories);
+  if (rulesCache[sectionKey]) {
+    if (renderedSectionKey !== sectionKey || !rulesList.children.length) {
+      renderRulesCategories(rulesCache[sectionKey].categories);
+      renderedSectionKey = sectionKey;
     }
     return;
   }
 
-  renderServerRulesLoading();
-  const data = await loadServerRules();
-  renderServerRulesCategories(data.categories);
+  renderRulesLoading();
+  const data = await loadRules(sectionKey);
+  if (activeSectionKey === sectionKey) {
+    renderRulesCategories(data.categories);
+    renderedSectionKey = sectionKey;
+  }
 }
 
 function showHomeView(updateHash = true, immediate = false) {
+  activeSectionKey = null;
   closeRulesModal(true);
   appContainer.classList.remove('is-server-rules');
-  transitionPanels(serverRulesSection, homeCards, immediate);
+  transitionPanels(rulesSection, homeCards, immediate);
 
-  if (updateHash && window.location.hash === '#server-rules') {
+  if (
+    updateHash &&
+    (window.location.hash === '#server-rules' ||
+      window.location.hash === '#group-rules')
+  ) {
     history.pushState(null, '', window.location.pathname + window.location.search);
   }
 }
 
-function renderServerRulesLoading() {
-  serverRulesList.innerHTML = '';
+function renderRulesLoading() {
+  rulesList.innerHTML = '';
   const loading = document.createElement('div');
   loading.className = 'rules-empty-state';
   loading.textContent = 'Завантаження правил...';
-  serverRulesList.appendChild(loading);
+  rulesList.appendChild(loading);
 }
 
-function renderServerRulesCategories(categories) {
-  serverRulesList.innerHTML = '';
+function renderRulesCategories(categories) {
+  rulesList.innerHTML = '';
 
   if (!categories.length) {
     const empty = document.createElement('div');
@@ -240,7 +299,7 @@ function renderServerRulesCategories(categories) {
     const text = document.createElement('span');
     text.textContent = 'Розділи правил ще не додані.';
     empty.appendChild(text);
-    serverRulesList.appendChild(empty);
+    rulesList.appendChild(empty);
     return;
   }
 
@@ -262,7 +321,7 @@ function renderServerRulesCategories(categories) {
     button.appendChild(numSpan);
     button.appendChild(nameSpan);
     button.insertAdjacentHTML('beforeend', CHEVRON_ICON_SVG);
-    serverRulesList.appendChild(button);
+    rulesList.appendChild(button);
   });
 }
 
@@ -364,11 +423,14 @@ function closeRulesModal(immediate = false) {
 
 function syncViewWithHash(immediate = false) {
   if (window.location.hash === '#server-rules') {
-    showServerRulesView(false, immediate);
+    showRulesView('server', false, immediate);
+  } else if (window.location.hash === '#group-rules') {
+    showRulesView('group', false, immediate);
   } else {
     showHomeView(false, immediate);
   }
 }
 
-loadServerRules();
+loadRules('server');
+loadRules('group');
 syncViewWithHash(true);
